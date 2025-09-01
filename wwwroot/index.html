@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Погода по городу</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        #weatherResult {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+
+        img {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <h1>Погода в городе</h1>
+    <input type="text" id="cityInput" placeholder="Введите название города" />
+    <button onclick="getWeather()">Узнать погоду</button>
+
+    <div id="weatherResult"></div>
+    <div id="popular-cities"></div>
+
+    <script>
+
+        function getCity(data) {
+            return (`
+                <h2>${data.location.name}, ${data.location.country}</h2>
+                <p><strong>Температура:</strong> ${data.current.temp_c} °C</p>
+                <p><strong>Ощущается как:</strong> ${data.current.feelslike_c} °C</p>
+                <p><strong>Погода:</strong> ${data.current.condition.text}
+                    <img src="${data.current.condition.icon}" alt="иконка погоды">
+                </p>
+                <p><strong>Ветер:</strong> ${data.current.wind_kph} км/ч (${data.current.wind_dir})</p>
+                <p><strong>Давление:</strong> ${data.current.pressure_mb} мбар</p>
+                <p><strong>Влажность:</strong> ${data.current.humidity}%</p>
+                <p><strong>Видимость:</strong> ${data.current.vis_km} км</p>
+                <p><strong>Последнее обновление:</strong> ${data.current.last_updated}</p>
+                `)
+        }
+
+        async function getWeather() {
+            const city = document.getElementById('cityInput').value.trim();
+            if (!city) return;
+
+            const response = await fetch(`/weather?city=${encodeURIComponent(city)}`);
+            if (!response.ok) {
+                document.getElementById('weatherResult').innerHTML = "Ошибка при получении данных.";
+                return;
+            }
+
+            const data = await response.json();
+
+            const html = getCity(data);
+
+            document.getElementById('weatherResult').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
